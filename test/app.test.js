@@ -37,3 +37,49 @@ test('JSON inválido devolve 400', async () => {
   const resp = await fetch(`${base}/reservas`, { method: 'POST', body: '{isso não é json' });
   assert.equal(resp.status, 400);
 });
+
+// Lab 4 (SPEC-002): cancelamento de ponta a ponta.
+test('CA-6 (SPEC-002): reserva criada aparece com situacao ativa', async () => {
+  const resp = await fetch(`${base}/reservas`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ sala: 'lab-1', inicio: '2026-12-03T14:00:00-03:00', fim: '2026-12-03T16:00:00-03:00', responsavel: 'prof.ana' }),
+  });
+  assert.equal(resp.status, 201);
+  const reserva = await resp.json();
+  assert.equal(reserva.situacao, 'ativa');
+});
+
+test('CA-1 (SPEC-002): cancelamento devolve 200 e GET mostra situacao cancelada', async () => {
+  const criar = await fetch(`${base}/reservas`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ sala: 'lab-2', inicio: '2026-12-04T14:00:00-03:00', fim: '2026-12-04T16:00:00-03:00', responsavel: 'prof.bruno' }),
+  });
+  const reserva = await criar.json();
+
+  const cancelar = await fetch(`${base}/reservas/${reserva.id}/cancelamento`, { method: 'POST' });
+  assert.equal(cancelar.status, 200);
+  const atualizada = await cancelar.json();
+  assert.equal(atualizada.situacao, 'cancelada');
+
+  const lista = await (await fetch(`${base}/reservas`)).json();
+  assert.equal(lista.find((r) => r.id === reserva.id).situacao, 'cancelada');
+});
+
+test('CA-2 (SPEC-002): depois de cancelar, o mesmo horário pode ser reservado de novo', async () => {
+  const corpo = { sala: 'lab-2', inicio: '2026-12-05T14:00:00-03:00', fim: '2026-12-05T16:00:00-03:00', responsavel: 'prof.ana' };
+  const criar = await fetch(`${base}/reservas`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) });
+  const reserva = await criar.json();
+  await fetch(`${base}/reservas/${reserva.id}/cancelamento`, { method: 'POST' });
+
+  const denovo = await fetch(`${base}/reservas`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) });
+  assert.equal(denovo.status, 201);
+});
+
+test('CA-4 (SPEC-002): cancelamento de reserva inexistente pela URL devolve 404', async () => {
+  const resp = await fetch(`${base}/reservas/9999/cancelamento`, { method: 'POST' });
+  assert.equal(resp.status, 404);
+  const corpo = await resp.json();
+  assert.match(corpo.erro, /Reserva não encontrada/);
+});

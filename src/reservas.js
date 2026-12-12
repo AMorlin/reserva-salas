@@ -33,8 +33,9 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
 
   // CA-2 (SPEC-001): conflito de horário na mesma sala devolve 409.
   // Sobreposição usa < dos dois lados, então horário encostado (fim == outro início) não é conflito.
+  // CA-2 (SPEC-002): reserva cancelada não ocupa mais o horário.
   const conflito = reservas.find(
-    (r) => r.sala === pedido.sala && inicio < new Date(r.fim) && new Date(r.inicio) < fim,
+    (r) => r.situacao !== 'cancelada' && r.sala === pedido.sala && inicio < new Date(r.fim) && new Date(r.inicio) < fim,
   );
   if (conflito) {
     return {
@@ -49,6 +50,46 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
     inicio: inicio.toISOString(),
     fim: fim.toISOString(),
     responsavel: pedido.responsavel,
+    situacao: 'ativa',
   };
   return { status: 201, reserva };
+}
+
+/**
+ * Tenta cancelar uma reserva (SPEC-002).
+ * @param {Array} reservas  reservas que já existem
+ * @param {number|string} id  id da reserva (a rota entrega string)
+ * @param {Date} agora      momento atual (injetado para o teste controlar o tempo)
+ */
+export function cancelarReserva(reservas, id, agora = new Date()) {
+  // Ordem do AGENTS.md: existe (404) -> regras do pedido (400) -> estado (409).
+  const numero = typeof id === 'string' && id.trim() !== '' ? Number(id) : id;
+  if (!Number.isInteger(numero) || numero <= 0) {
+    return { status: 404, erro: `Reserva não encontrada: ${id ?? ''}. Veja GET /reservas` };
+  }
+
+  const alvo = reservas.find((r) => String(r.id) === String(numero));
+  if (!alvo) return { status: 404, erro: `Reserva não encontrada: ${numero}. Veja GET /reservas` };
+
+  // CA-3 (SPEC-002): só cancela até 30 minutos antes do início.
+  const inicio = new Date(alvo.inicio);
+  if (inicio <= agora) {
+    return {
+      status: 400,
+      erro: 'Não é possível cancelar: a reserva já começou. Só é possível cancelar até meia hora antes do início',
+    };
+  }
+  if (inicio - agora <= 30 * 60 * 1000) {
+    return {
+      status: 400,
+      erro: 'Não é possível cancelar com 30 minutos ou menos para o início: cancele até 30 minutos antes',
+    };
+  }
+
+  // CA-5 (SPEC-002): repetir o cancelamento é conflito com o estado (409), depois da regra do prazo.
+  if (alvo.situacao === 'cancelada') {
+    return { status: 409, erro: 'Reserva já cancelada: consulte GET /reservas para ver a agenda atual' };
+  }
+
+  return { status: 200, reserva: { ...alvo, situacao: 'cancelada' } };
 }
