@@ -1,7 +1,7 @@
 // Testes das regras de reserva. Cada teste cita o critério de aceite (CA) da SPEC que ele prova.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { criarReserva } from '../src/reservas.js';
+import { criarReserva, cancelarReserva } from '../src/reservas.js';
 
 const AGORA = new Date('2026-12-01T08:00:00-03:00');
 const pedido = (extra = {}) => ({
@@ -100,4 +100,94 @@ test('CA-2: outra sala no mesmo horário NÃO é conflito', () => {
   const r = criarReserva([existente], pedido({ sala: 'lab-2' }), AGORA);
   assert.equal(r.status, 201);
   assert.equal(r.reserva.sala, 'lab-2');
+});
+
+// Lab 4 (SPEC-002): cancelamento. Testes escritos ANTES do código.
+// Reservas de apoio para cancelamento ficam em 02/12 (mais de 30 min depois de AGORA, 01/12 08h).
+const reservaFutura = (extra = {}) => criar({ inicio: '2026-12-02T14:00:00-03:00', fim: '2026-12-02T16:00:00-03:00', ...extra });
+
+// Reserva que já começou não pode ser criada pela regra do CA-3 da SPEC-001; montamos o objeto à mão.
+const reservaBruta = (extra = {}) => ({
+  id: 99,
+  sala: 'lab-1',
+  inicio: '2026-12-01T07:00:00-03:00',
+  fim: '2026-12-01T09:00:00-03:00',
+  responsavel: 'prof.ana',
+  situacao: 'ativa',
+  ...extra,
+});
+
+test('CA-6 (SPEC-002): reserva criada tem situacao ativa', () => {
+  const r = criarReserva([], pedido({ inicio: '2026-12-02T14:00:00-03:00', fim: '2026-12-02T16:00:00-03:00' }), AGORA);
+  assert.equal(r.status, 201);
+  assert.equal(r.reserva.situacao, 'ativa');
+});
+
+test('CA-2 (SPEC-002): reserva cancelada não bloqueia novo horário na mesma sala', () => {
+  const cancelada = { ...reservaFutura(), situacao: 'cancelada' };
+  const r = criarReserva([cancelada], pedido({ inicio: '2026-12-02T14:00:00-03:00', fim: '2026-12-02T16:00:00-03:00' }), AGORA);
+  assert.equal(r.status, 201);
+  assert.equal(r.reserva.situacao, 'ativa');
+});
+
+test('CA-1 (SPEC-002): cancelar reserva dentro do prazo devolve 200 e situacao cancelada', () => {
+  const existente = reservaFutura();
+  const r = cancelarReserva([existente], existente.id, AGORA);
+  assert.equal(r.status, 200);
+  assert.equal(r.reserva.situacao, 'cancelada');
+  assert.equal(r.reserva.id, existente.id);
+});
+
+test('CA-4 (SPEC-002): id inexistente devolve 404 citando Reserva não encontrada', () => {
+  const r = cancelarReserva([reservaFutura()], 12345, AGORA);
+  assert.equal(r.status, 404);
+  assert.match(r.erro, /Reserva não encontrada/);
+});
+
+test('CA-4 (SPEC-002): id em formato inválido tem a mesma resposta', () => {
+  for (const id of ['abc', '', '1.5', '0', null]) {
+    const r = cancelarReserva([reservaFutura()], id, AGORA);
+    assert.equal(r.status, 404, `id ${JSON.stringify(id)}`);
+    assert.match(r.erro, /Reserva não encontrada/);
+  }
+});
+
+test('CA-3 (SPEC-002): cancelar reserva que começa em 30 minutos devolve 400 citando 30 minutos', () => {
+  const existente = criar({ inicio: '2026-12-01T08:30:00-03:00', fim: '2026-12-01T10:00:00-03:00' });
+  const r = cancelarReserva([existente], existente.id, AGORA);
+  assert.equal(r.status, 400);
+  assert.match(r.erro, /30 minutos/i);
+});
+
+test('CA-3 (SPEC-002, borda): reserva que começa em 08h31 pode ser cancelada', () => {
+  const existente = criar({ inicio: '2026-12-01T08:31:00-03:00', fim: '2026-12-01T10:00:00-03:00' });
+  const r = cancelarReserva([existente], existente.id, AGORA);
+  assert.equal(r.status, 200);
+  assert.equal(r.reserva.situacao, 'cancelada');
+});
+
+test('CA-3 (SPEC-002): reserva em andamento e reserva de ontem citam "já começou"', () => {
+  const emAndamento = reservaBruta(); // 07h às 09h, agora 08h
+  const ontem = reservaBruta({ id: 100, inicio: '2026-11-30T14:00:00-03:00', fim: '2026-11-30T16:00:00-03:00' });
+  for (const existente of [emAndamento, ontem]) {
+    const r = cancelarReserva([existente], existente.id, AGORA);
+    assert.equal(r.status, 400);
+    assert.match(r.erro, /já começou/i);
+  }
+});
+
+test('CA-5 (SPEC-002): cancelar reserva já cancelada devolve 409 citando já cancelada', () => {
+  const existente = reservaFutura();
+  const primeira = cancelarReserva([existente], existente.id, AGORA);
+  assert.equal(primeira.status, 200);
+  const segunda = cancelarReserva([primeira.reserva], existente.id, AGORA);
+  assert.equal(segunda.status, 409);
+  assert.match(segunda.erro, /já cancelada/i);
+});
+
+test('CA-5 (SPEC-002, ordem): já cancelada e fora do prazo devolve 400, não 409', () => {
+  const existente = { ...reservaBruta({ inicio: '2026-12-01T08:30:00-03:00', fim: '2026-12-01T10:00:00-03:00' }), situacao: 'cancelada' };
+  const r = cancelarReserva([existente], existente.id, AGORA);
+  assert.equal(r.status, 400);
+  assert.match(r.erro, /30 minutos/i);
 });
