@@ -20,7 +20,9 @@ export function criarApp({ agora = () => new Date() } = {}) {
       // SPEC-002: cancelar é uma ação sobre a reserva; ela continua no GET com situacao "cancelada".
       const cancelamento = url.pathname.match(/^\/reservas\/([^/]*)\/cancelamento$/);
       if (req.method === 'POST' && cancelamento) {
-        const id = decodeURIComponent(cancelamento[1]);
+        // Id malformado na URL (ex.: %E0%A4%A) não é "JSON inválido": vira id inválido -> 404.
+        let id = '';
+        try { id = decodeURIComponent(cancelamento[1]); } catch { id = ''; }
         const resultado = cancelarReserva(reservas, id, agora());
         if (resultado.reserva) {
           const i = reservas.findIndex((r) => String(r.id) === String(resultado.reserva.id));

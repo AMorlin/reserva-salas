@@ -65,7 +65,8 @@ export function cancelarReserva(reservas, id, agora = new Date()) {
   // Ordem do AGENTS.md: existe (404) -> regras do pedido (400) -> estado (409).
   const numero = typeof id === 'string' && id.trim() !== '' ? Number(id) : id;
   if (!Number.isInteger(numero) || numero <= 0) {
-    return { status: 404, erro: `Reserva não encontrada: ${id ?? ''}. Veja GET /reservas` };
+    const citado = id === undefined || id === null || String(id).trim() === '' ? '' : `: ${id}`;
+    return { status: 404, erro: `Reserva não encontrada${citado}. Veja GET /reservas` };
   }
 
   const alvo = reservas.find((r) => String(r.id) === String(numero));

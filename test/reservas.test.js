@@ -163,6 +163,7 @@ test('CA-3 (SPEC-002, borda): reserva que começa em 08h31 pode ser cancelada', 
   const existente = criar({ inicio: '2026-12-01T08:31:00-03:00', fim: '2026-12-01T10:00:00-03:00' });
   const r = cancelarReserva([existente], existente.id, AGORA);
   assert.equal(r.status, 200);
+  assert.equal(r.reserva.situacao, 'cancelada');
 });
 
 test('CA-3 (SPEC-002): reserva em andamento e reserva de ontem citam "já começou"', () => {

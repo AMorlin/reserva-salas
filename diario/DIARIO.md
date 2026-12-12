@@ -99,3 +99,40 @@ Quem não registra o erro, repete o erro.
 
 **O que faríamos diferente:**
 - Ter escrito o `assert` do horário na mensagem já na primeira versão do teste. Palavra-chave sozinha não garante que a mensagem ajude quem recebeu o erro.
+
+---
+
+## Entrada 4 · Aula 4 · 12/12/2026
+
+**O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
+1. "Use o subagente planejador na SPEC-002. Não escreva código." — rodou em contexto separado, só leitura.
+2. "Use o plano aprovado: teste vermelho, código mínimo, `npm test` verde. Não saia do plano." — o papel de construtor rodou na sessão principal.
+3. "Use o subagente revisor nesta branch." — rodou em contexto separado, sem herdar a conversa do construtor.
+
+**3 acertos do agente:**
+- **Planejador pegou uma armadilha antes do código:** "Rota não encontrada" também contém "não encontrada", então um teste fraco do CA-4 passaria antes de a rota existir. Propôs a regex `([^/]*)` para o id vazio chegar à regra e a mensagem "Reserva não encontrada". Também escolheu `POST /reservas/:id/cancelamento` (200 com a reserva), justificando que cancelar não apaga.
+- **Construtor fez TDD de verdade:** escreveu os testes do CA-1 a CA-6 antes; 4 testes HTTP vermelhos e o módulo sem exportar `cancelarReserva`. Depois implementou na ordem do plano (CA-6 → CA-2 → CA-1 → CA-4 → CA-3 → CA-5 → rota) até 33/33. O filtro `situacao !== 'cancelada'` no conflito é o que dá sentido ao CA-2 da SPEC-002.
+- **Revisor com contexto limpo achou 6 pontos:** o mais importante foi que o teste HTTP do CA-6 lia o corpo do `POST`, mas o critério fala do `GET /reservas`; e que o CA-4 não tinha teste HTTP para id vazio/`abc`. Também pegou o `URIError` de `%E0%A4%A` virando "JSON inválido" (400 falso) e a mensagem com id vazio ("Reserva não encontrada: ."). Corrigimos os cinco achados aplicáveis.
+
+**Erros do agente (pelo menos 1, com evidência):**
+- **A mensagem do 409 quebrava a palavra-chave do critério:** escrevemos "Esta reserva já está cancelada"; o CA-5 exige "já cancelada". O teste conferiu a mensagem (regra da L-01) e falhou: `The input did not match the regular expression /já cancelada/i`. Corrigido para "Reserva já cancelada: …".
+- **Testes de rota incompletos:** CA-6 só no `POST`, CA-4 só com o id 9999 e asserção genérica `/não encontrada/`. A regex poderia virar `([^/]+)` sem nenhum teste perceber. → virou a lição `docs/licoes/L-04-teste-de-rota-que-passa-pela-mensagem-generica.md`, com regra nova na skill `escrever-teste`.
+
+**O que nós decidimos (e o agente não podia decidir):**
+- Rota `POST /reservas/:id/cancelamento`, 200 com a reserva atualizada (não `DELETE`: a reserva continua no `GET`).
+- `inicio === agora` é "já começou" (400), não "30 minutos".
+- Id vazio/malformado devolve 404 "Reserva não encontrada", nunca "Rota não encontrada".
+- Ordem: 404 (existe) → 400 (prazo) → 409 (já cancelada); por isso uma reserva já cancelada e fora do prazo recebe 400.
+- Aprovar o plano do planejador antes de qualquer código (primeiro portão humano) e o PR depois do CI (segundo).
+
+**Evidências da fábrica (Lab 4):**
+- `docs/fluxo.yaml` com as 6 etapas e os portões humanos marcados.
+- `docs/plano-spec-002.md` com as decisões e a ordem dos passos aprovada.
+- `npm test`: 33/33 · `npm run segredos`: nenhum segredo · revisor: **APROVADO** com tabela critério × teste.
+- Lições: L-01 a L-04; L-03 virou regra no `/revisar-spec`, L-04 virou regra na skill `escrever-teste`.
+
+**Custo e tempo:** US$ — (preencher com `/cost` da sessão) · ~60 min · 2 commits de implementação + 1 de correções do revisor.
+
+**O que faríamos diferente:**
+- Ter rodado o revisor **antes** de commitar a implementação, para o histórico já nascer com os testes de borda.
+- Ter escrito o teste HTTP do CA-4 com id vazio desde o começo: era a decisão 4 do próprio plano que aprovamos.

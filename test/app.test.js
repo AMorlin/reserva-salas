@@ -48,6 +48,8 @@ test('CA-6 (SPEC-002): reserva criada aparece com situacao ativa', async () => {
   assert.equal(resp.status, 201);
   const reserva = await resp.json();
   assert.equal(reserva.situacao, 'ativa');
+  const lista = await (await fetch(`${base}/reservas`)).json();
+  assert.equal(lista.find((r) => r.id === reserva.id).situacao, 'ativa');
 });
 
 test('CA-1 (SPEC-002): cancelamento devolve 200 e GET mostra situacao cancelada', async () => {
@@ -82,4 +84,13 @@ test('CA-4 (SPEC-002): cancelamento de reserva inexistente pela URL devolve 404'
   assert.equal(resp.status, 404);
   const corpo = await resp.json();
   assert.match(corpo.erro, /Reserva não encontrada/);
+});
+
+test('CA-4 (SPEC-002): id vazio ou malformado pela URL devolve 404, não "Rota não encontrada"', async () => {
+  for (const caminho of ['/reservas//cancelamento', '/reservas/abc/cancelamento', '/reservas/%E0%A4%A/cancelamento']) {
+    const resp = await fetch(`${base}${caminho}`, { method: 'POST' });
+    assert.equal(resp.status, 404, caminho);
+    const corpo = await resp.json();
+    assert.match(corpo.erro, /Reserva não encontrada/, caminho);
+  }
 });
