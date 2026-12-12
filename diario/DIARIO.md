@@ -67,3 +67,35 @@ Quem não registra o erro, repete o erro.
 **O que faríamos diferente:**
 - Rodar `/revisar-spec` já na primeira versão, em vez de escrever a SPEC inteira e só depois criticar: perdemos uma rodada refazendo o CA-1.
 - Perguntar "este critério falha hoje?" para cada CA antes de aprovar. Foi o que teria pego o CA-2 dependente do conflito.
+
+---
+
+## Entrada 3 · Aula 3 · 12/12/2026
+
+**O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
+1. "Siga a skill escrever-teste. Escreva os testes do CA-2: sobreposição, por dentro de outra, horário encostado (NÃO é conflito) e outra sala. Mostre falhando. Não implemente."
+2. "Agora implemente o mínimo em src/reservas.js para todos passarem. Rode npm test inteiro."
+3. "Em src/reservas.js, troque o < da comparação de horários por <=. Não mexa nos testes. Rode npm test." (bug proposital)
+
+**3 acertos do agente:**
+- **Teste antes, vermelho de verdade:** escreveu 5 testes do CA-2 e mostrou exatamente 3 falhando (`201 !== 409`): sobreposto, englobando e por dentro. Os dois de borda (encostado e outra sala) nasceram verdes, como a aula previa.
+- **Implementação mínima:** um `find` com dois `<` estritos em `src/reservas.js` e o 409. Não tocou em `app.js` nem em teste antigo. `npm test`: 18/18.
+- **O teste de borda pegou o bug proposital:** com `<=` no lugar de `<`, só o teste "horário encostado NÃO é conflito" quebrou (17/18). Revertido, voltou a 18/18.
+
+**Erros do agente (pelo menos 1, com evidência):**
+- **Mensagem de erro incompleta na primeira versão:** o 409 dizia só "já tem reserva nesse intervalo", sem citar o horário ocupado. O teste passou porque confere apenas `/conflito/i` — o mesmo buraco da L-01, agora na mensagem. A skill `mensagem-de-erro` do grupo manda citar o valor que ajuda a corrigir. Corrigimos para "das 14:00 às 16:00" (fuso de Fortaleza) e **reforçamos o teste** com `assert.match(r.erro, /14:00 às 16:00/)`. Foi o próprio grupo que pegou, relendo a skill.
+
+**Evidências dos portões (Lab 3):**
+- Hook do agente (`PreToolUse`): entrada com `sk-ant-…` → `Bloqueado: possível segredo` e **exit 2**.
+- Pre-commit (`npm run hooks:git` ligado, `core.hooksPath=.githooks`): `.env` no stage → `Bloqueado: arquivo sensível no commit: .env`, commit recusado (exit 1); `.env` removido, nada versionado.
+- CI: job `testes` verde no PR, rodando `npm test` e `npm run segredos`.
+
+**O que nós decidimos (e o agente não podia decidir):**
+- Conflito usa `<` estrito dos dois lados: encostar não é conflito (SPEC-001).
+- A checagem de conflito vem **depois** das validações do próprio pedido (400), respeitando a ordem do AGENTS.md.
+- Ainda **não** filtrar reservas canceladas: isso entra no Lab 4, junto com o cancelamento, e é o que faz o CA-2 da SPEC-002 ter sentido.
+
+**Custo e tempo:** US$ — (preencher com `/cost` da sessão) · ~35 min · 3 testes vermelhos → 18/18 verdes · 1 bug proposital barrado.
+
+**O que faríamos diferente:**
+- Ter escrito o `assert` do horário na mensagem já na primeira versão do teste. Palavra-chave sozinha não garante que a mensagem ajude quem recebeu o erro.
