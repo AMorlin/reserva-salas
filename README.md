@@ -9,7 +9,9 @@ Serve para qualquer ferramenta: Claude Code, GitHub Copilot, Gemini CLI ou outra
 # 2. Node.js 20 ou mais novo:
 node --version
 # 3. Rode os testes (não há nada para instalar):
+node --version
 npm test
+# 33 testes verdes
 # 4. Suba a API e abra http://localhost:3000/salas
 npm start
 # 5. Ligue o hook de git que bloqueia segredo e teste quebrado:
@@ -25,6 +27,17 @@ No Windows PowerShell, `curl` não é o curl de verdade. Use:
 ```powershell
 Invoke-RestMethod -Method Post -Uri http://localhost:3000/reservas -ContentType 'application/json' -Body '{"sala":"lab-1","inicio":"2030-03-11T14:00:00-03:00","fim":"2030-03-11T16:00:00-03:00","responsavel":"prof.ana"}'
 ```
+
+## API
+| Método e caminho | O que faz | Sucesso |
+|---|---|---|
+| `GET /salas` | lista as salas | 200 |
+| `GET /reservas` | lista as reservas, com `situacao: "ativa" \| "cancelada"` | 200 |
+| `POST /reservas` | cria reserva (recusa passado, conflito e dados inválidos) | 201 |
+| `POST /reservas/:id/cancelamento` | cancela até 30 min antes do início | 200 |
+
+Erros: `400` pedido inválido (campo, data, passado, prazo) · `404` sala/reserva/rota inexistente ·
+`409` conflito de horário ou reserva já cancelada. Corpo: `{ "erro": "<mensagem em português>" }`.
 
 ## Aula a aula
 - **Desafios:** [docs/desafios.md](docs/desafios.md), para quem terminar antes.
@@ -42,13 +55,19 @@ Invoke-RestMethod -Method Post -Uri http://localhost:3000/reservas -ContentType 
 | `.githooks/pre-commit` | O mesmo bloqueio, para qualquer ferramenta | 3 |
 | `.github/workflows/ci.yml` e `revisao-ia.yml` | CI e revisão automática do PR | 3 |
 | `.claude/agents/` | Subagentes planejador, construtor e revisor | 4 |
-| `docs/fluxo-exemplo.yaml` | Fluxo da mini-fábrica | 4 |
-| `docs/licoes/_modelo-licao.md` e `diario/DIARIO.md` | Lições e diário de bordo | todas |
+| `docs/fluxo-exemplo.yaml` e `docs/fluxo.yaml` | Fluxo da mini-fábrica (modelo e o do grupo) | 4 |
+| `docs/plano-spec-002.md` | Plano aprovado da SPEC-002 | 4 |
+| `docs/licoes/` e `diario/DIARIO.md` | Lições (L-01 a L-04) e diário de bordo | todas |
+| `docs/relatorio-licoes.md` | Relatório de lições do projeto | final |
+| `docs/demo-day.md` | Roteiro do demo day e rubrica | final |
 
-## O que falta (é o trabalho de vocês)
-- **Lab 1:** CA-3, reserva no passado é recusada.
-- **Lab 2:** SPEC-002, cancelar reserva (só escrever e criticar, sem código).
-- **Lab 3:** CA-2, conflito de horário, com o teste antes do código.
-- **Lab 4:** implementar a SPEC-002 passando pelo fluxo da mini-fábrica.
+## Estado das entregas
+| Lab | Entrega | Estado | Onde |
+|---|---|---|---|
+| 1 | CA-3 (reserva no passado), teste vermelho→verde, revisor, diário 1 | ✅ | PR #1 · `diario/DIARIO.md` |
+| 2 | SPEC-002, `AGENTS.md`, skill `mensagem-de-erro`, diário 2 | ✅ | PR #2 · `docs/specs/SPEC-002-cancelar-reserva.md` |
+| 3 | CA-2 (conflito 409), hook, pre-commit, CI, bug proposital, diário 3 | ✅ | PR #3 |
+| 4 | SPEC-002 implementada pela mini-fábrica, `fluxo.yaml`, lições, diário 4 | ✅ | PR #4 |
+| Final | Repositório, relatório de lições, roteiro do demo day | ✅ | `docs/relatorio-licoes.md` · `docs/demo-day.md` |
 
-Os grupos com tema próprio seguem os mesmos passos no projeto deles e usam este como referência.
+O projeto seguiu os mesmos passos do projeto-modelo; grupos com tema próprio usam este como referência.

@@ -1,6 +1,6 @@
 # SPEC-002 · Cancelar reserva
 
-- **Situação:** aprovada
+- **Situação:** aprovada · implementada (PR #4)
 - **Dono:** coordenação do curso
 
 ## Problema
@@ -43,4 +43,4 @@ Professores (cerca de 80) cancelam a reserva; a secretaria consulta a agenda e v
 - Decidido: códigos de erro seguem a convenção do AGENTS.md (400, 404, 409).
 - Decidido: reserva não cancelada tem `situacao: "ativa"` explícita (CA-6). **Impacto na SPEC-001:** a resposta
   do `POST /reservas` passa a trazer o campo. Os testes atuais não comparam o objeto inteiro, então não quebram.
-- Em aberto, sem bloquear: o caminho HTTP do cancelamento fica para o plano (planejador).
+- Decidido: `POST /reservas/:id/cancelamento`, 200 com a reserva atualizada (`docs/plano-spec-002.md`).
