@@ -9,4 +9,6 @@ Responda em português, com estas seções:
 2. **Ambiguidades**: perguntas que uma pessoa precisa responder (no máximo 5, as mais importantes primeiro).
 3. **Casos de borda esquecidos**: entradas e situações que nenhum critério cobre.
 4. **Escopo**: o que parece grande demais para uma entrega e o que deveria ir para "Fora de escopo".
-5. **Nota de 0 a 10** para a SPEC, com uma frase de justificativa.
+5. **Critério que passa hoje**: para cada critério, diga se o teste dele **falha hoje**. Se já passa sem a
+   funcionalidade, aponte como bloqueante e diga de qual outro CA/SPEC ele depende. (lição L-03)
+6. **Nota de 0 a 10** para a SPEC, com uma frase de justificativa.

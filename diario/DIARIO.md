@@ -9,7 +9,7 @@ Quem não registra o erro, repete o erro.
 
 ---
 
-## Entrada N · Aula N · <data>
+## Entrada 1 · Aula 1 · 13/11/2026
 
 **O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
 1. "Leia o @AGENTS.md e a SPEC-001. O que falta? Não altere nada"
@@ -34,3 +34,36 @@ Quem não registra o erro, repete o erro.
 
 **O que faríamos diferente:**
 - …
+
+---
+
+## Entrada 2 · Aula 2 · 14/11/2026
+
+> Trabalho individual: as decisões abaixo são minhas, não do agente.
+
+**O que eu decidi (e o agente não podia decidir):**
+- SPEC-002 aprovada depois de 5 rodadas de crítica com o agente (nota final 9/10).
+- Reserva não cancelada tem `situacao: "ativa"` explícita (virou o CA-6). Isso muda a resposta da SPEC-001.
+- Cancelar reserva que já começou ou terminou: 400 com mensagem própria ("já começou"), separada da dos 30 minutos.
+- Id em formato inválido: 404 "não encontrada", como o CA-4 (convenção do AGENTS.md).
+- Confirmei as 6 decisões que o agente propôs para a SPEC-002 (prazo de 30 min incluindo passadas, convenção 400/404/409, login fora de escopo…).
+
+**O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
+1. `/revisar-spec docs/specs/SPEC-002-cancelar-reserva.md` — rodamos em 5 rodadas, uma após cada correção.
+2. "Leia o AGENTS.md. O que você precisaria saber para trabalhar do jeito do nosso grupo? Não altere nada."
+3. "Crie a skill .claude/skills/mensagem-de-erro/SKILL.md no modelo da escrever-teste: como escrever mensagem de erro aqui (diz o que aconteceu e o que fazer)."
+   Depois: "Use o subagente planejador na SPEC-002. Não escreva código."
+
+**3 acertos do agente:**
+- **Mostrou que o CA-1 não era testável:** dizia "a reserva aparece como cancelada", sem dizer o campo nem o formato, e ainda misturava as regras de conflito da SPEC-001 (horário encostado, outra sala), que não têm a ver com cancelamento. Virou `situacao: "cancelada"` em `GET /reservas`, com "agora" fixo no critério.
+- **Separou os motivos de recusa:** "faltam 30 minutos" é diferente de "já começou"; e cobriu id inexistente/inválido e reserva já cancelada. Viraram os CA-4 e CA-5, com a ordem das validações do AGENTS.md escrita no próprio critério.
+- **Expôs o impacto na SPEC-001:** ao exigir `situacao: "ativa"` explícita (CA-6), a resposta do `POST /reservas` muda. Conferimos que os testes atuais não comparam o objeto inteiro, então não quebram.
+
+**Erros do agente (pelo menos 1, com evidência):**
+- **Deu 9/10 sem apontar um critério que passa de graça.** O CA-2 diz "reserva cancelada, reservar o mesmo horário de novo → 201". Só que o conflito de horário da SPEC-001 (CA-2) ainda é um `TODO` em `src/reservas.js:29`: hoje qualquer pedido devolve 201, então o teste do CA-2 passaria mesmo se o cancelamento não liberasse nada. A dependência ficou só em "Riscos", escrita por nós, e não como pergunta bloqueante da crítica. → virou a lição `docs/licoes/L-03-criterio-que-passa-sem-a-funcionalidade.md`.
+
+**Custo e tempo:** US$ — (preencher com `/cost` da sessão) · ~80 min de sessão · SPEC-002 com 6 critérios, AGENTS.md com 2 convenções novas e 1 skill.
+
+**O que faríamos diferente:**
+- Rodar `/revisar-spec` já na primeira versão, em vez de escrever a SPEC inteira e só depois criticar: perdemos uma rodada refazendo o CA-1.
+- Perguntar "este critério falha hoje?" para cada CA antes de aprovar. Foi o que teria pego o CA-2 dependente do conflito.
