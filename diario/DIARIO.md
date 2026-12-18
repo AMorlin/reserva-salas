@@ -3,9 +3,9 @@
 Uma entrada por aula. Vale 20% da nota e é avaliado pela **honestidade**, não pela ausência de erro.
 Quem não registra o erro, repete o erro.
 
-- **Grupo:** <nomes>
-- **Tema do projeto:** <reserva-salas ou o tema do grupo>
-- **Ferramenta(s):** <Claude Code, Copilot, Gemini CLI…>
+- **Grupo:** Alexandre Morlin (trabalho individual)
+- **Tema do projeto:** API de reserva de salas (`reserva-salas`, projeto-modelo da disciplina evoluído)
+- **Ferramenta(s):** Claude Code nos Labs 1 e 2 · OpenCode com DeepSeek V4.1 Flash (plano OpenCode Go) nos Labs 3 e 4
 
 ---
 
@@ -33,7 +33,8 @@ Quem não registra o erro, repete o erro.
 **Custo e tempo:** US$ 1,39 (`/cost` no Claude Code) · ~45 min de sessão (2m52s de API) · 24 linhas adicionadas, 3 removidas
 
 **O que faríamos diferente:**
-- …
+- Pedir desde o primeiro teste que todo erro confira status **e** mensagem (o que virou a L-01), em vez de esperar o revisor pegar.
+- Responder as perguntas do agente antes de mandar seguir; "escreva o teste" não é resposta (o que virou a L-02).
 
 ---
 
@@ -62,7 +63,7 @@ Quem não registra o erro, repete o erro.
 **Erros do agente (pelo menos 1, com evidência):**
 - **Deu 9/10 sem apontar um critério que passa de graça.** O CA-2 diz "reserva cancelada, reservar o mesmo horário de novo → 201". Só que o conflito de horário da SPEC-001 (CA-2) ainda é um `TODO` em `src/reservas.js:29`: hoje qualquer pedido devolve 201, então o teste do CA-2 passaria mesmo se o cancelamento não liberasse nada. A dependência ficou só em "Riscos", escrita por nós, e não como pergunta bloqueante da crítica. → virou a lição `docs/licoes/L-03-criterio-que-passa-sem-a-funcionalidade.md`.
 
-**Custo e tempo:** US$ — (preencher com `/cost` da sessão) · ~80 min de sessão · SPEC-002 com 6 critérios, AGENTS.md com 2 convenções novas e 1 skill.
+**Custo e tempo:** **não medido** — a sessão do Claude Code não foi guardada e o `/cost` não foi anotado na hora · ~80 min de sessão · SPEC-002 com 6 critérios, AGENTS.md com 2 convenções novas e 1 skill.
 
 **O que faríamos diferente:**
 - Rodar `/revisar-spec` já na primeira versão, em vez de escrever a SPEC inteira e só depois criticar: perdemos uma rodada refazendo o CA-1.
@@ -95,7 +96,9 @@ Quem não registra o erro, repete o erro.
 - A checagem de conflito vem **depois** das validações do próprio pedido (400), respeitando a ordem do AGENTS.md.
 - Ainda **não** filtrar reservas canceladas: isso entra no Lab 4, junto com o cancelamento, e é o que faz o CA-2 da SPEC-002 ter sentido.
 
-**Custo e tempo:** US$ — (preencher com `/cost` da sessão) · ~35 min · 3 testes vermelhos → 18/18 verdes · 1 bug proposital barrado.
+**Ferramenta:** OpenCode com DeepSeek V4.1 Flash (plano OpenCode Go).
+
+**Custo e tempo:** US$ 0,00 a mais (assinatura OpenCode Go, US$ 10/mês) · equivale a **≈ US$ 0,17** no preço de API do DeepSeek V4.1 Flash · 201 mil tokens de entrada, 11,3 mi lidos do cache, 32 mil de saída + raciocínio (levantado depois, no banco local do OpenCode) · ~35 min · 3 testes vermelhos → 18/18 verdes · 1 bug proposital barrado.
 
 **O que faríamos diferente:**
 - Ter escrito o `assert` do horário na mensagem já na primeira versão do teste. Palavra-chave sozinha não garante que a mensagem ajude quem recebeu o erro.
@@ -132,8 +135,12 @@ Quem não registra o erro, repete o erro.
 - Lições: L-01 a L-04; L-03 virou regra no `/revisar-spec`, L-04 virou regra na skill `escrever-teste`.
 - **O hook barrou o próprio roteiro do demo day:** a chave falsa estava literal em `docs/demo-day.md` e o pre-commit recusou o commit ("chave da Anthropic no que vai ser commitado"). Corrigimos montando a chave em tempo de execução (`'sk-' + 'ant-' + ('x' * 40)`), como o teste do próprio hook já fazia. Portão funcionando fora do laboratório.
 
-**Custo e tempo:** US$ — (preencher com `/cost` da sessão) · ~60 min · 2 commits de implementação + 1 de correções do revisor.
+**Ferramenta:** OpenCode com DeepSeek V4.1 Flash (plano OpenCode Go); `planejador` e `revisor` rodaram como subagentes do OpenCode.
+
+**Custo e tempo:** US$ 0,00 a mais (assinatura OpenCode Go) · equivale a **≈ US$ 0,22** no preço de API do DeepSeek V4.1 Flash, incluindo os dois subagentes e o PR de fechamento · 72 mil tokens de entrada, 17,7 mi lidos do cache, 81 mil de saída + raciocínio (levantado depois, no banco local do OpenCode) · ~60 min · 2 commits de implementação + 1 de correções do revisor.
 
 **O que faríamos diferente:**
 - Ter rodado o revisor **antes** de commitar a implementação, para o histórico já nascer com os testes de borda.
 - Ter escrito o teste HTTP do CA-4 com id vazio desde o começo: era a decisão 4 do próprio plano que aprovamos.
+- Anotar ferramenta, modelo e custo no fim de cada sessão. Os números dos Labs 3 e 4 só foram levantados depois, no
+  banco do OpenCode; o do Lab 2 se perdeu. O relatório chegou a declarar só o Claude Code e foi corrigido.

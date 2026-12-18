@@ -78,7 +78,8 @@ $chave = 'sk-' + 'ant-' + ('x' * 40)
 
 - 33 testes, 4 PRs com CI verde, `main` protegida exigindo o check `testes`.
 - 4 lições, 4 regras: `AGENTS.md`, `revisar-spec`, `escrever-teste`, `fluxo.yaml`.
-- Custo de IA: US$ — (somar os `/cost` das sessões; mostrar custo por lab).
+- Custo de IA: Lab 1 **US$ 1,39** (Claude Code) · Lab 2 não medido · Labs 3 e 4 **US$ 0 a mais** (assinatura
+  OpenCode Go), equivalente a **≈ US$ 0,39** no preço de API do DeepSeek V4.1 Flash. 29 mi de tokens, ~99% do cache.
 - O que faríamos diferente: revisor antes do commit e teste HTTP de borda desde o plano.
 
 ## Onde cada ponto da rubrica aparece
@@ -97,7 +98,10 @@ $chave = 'sk-' + 'ant-' + ('x' * 40)
   mesmo horário devolvia 409. O teste falhou antes do código (L-03).
 - **"Por que id inválido é 404 e não 400?"** Decisão registrada: o id pedido não existe; o CA-4 fixa 404 e os
   testes cobrem `abc`, vazio e `1.5`. É decisão de grupo, não acidente.
-- **"Quanto custou?"** US$ — por lab (preencher); o custo por card é o próximo passo.
+- **"Quanto custou?"** ≈ US$ 1,78 conhecido: US$ 1,39 no Lab 1 e ≈ US$ 0,39 nos Labs 3 e 4 (pagos pela
+  assinatura). O Lab 2 não foi medido, e isso está no diário. O custo por card é o próximo passo.
+- **"Por que duas ferramentas?"** Os Labs 1 e 2 foram no Claude Code; os 3 e 4, no OpenCode com DeepSeek. O
+  processo (SPEC, teste vermelho, portões, revisor) não mudou: é o que a disciplina avalia, não a marca.
 - **"O agente decidiu alguma regra de negócio?"** Não. As decisões estão no diário, com quem decidiu.
 - **"Como sabem que o CI não foi burlado?"** Pre-commit roda testes e segredo localmente; o CI roda de novo; a
   `main` exige o check `testes`; o próprio script de segredo tem teste.

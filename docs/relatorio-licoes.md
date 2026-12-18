@@ -2,7 +2,8 @@
 
 - **Grupo:** Alexandre Morlin
 - **Tema:** API de reserva de salas (projeto-modelo da disciplina, evoluído pelo grupo)
-- **Ferramentas:** Claude Code (Claude Opus 5.5), com subagentes `planejador` e `revisor`, hooks e GitHub Actions
+- **Ferramentas:** Claude Code nos Labs 1 e 2; OpenCode com DeepSeek V4.1 Flash (plano OpenCode Go) nos Labs 3 e 4,
+  com subagentes `planejador` e `revisor`; hooks e GitHub Actions em todos
 - **Período:** 13/11 a 12/12/2026 · Labs 1 a 4 + projeto final
 
 ## Resumo
@@ -48,8 +49,23 @@ Além das lições, dois erros foram pegos pelo próprio teste no Lab 4 e corrig
 | Critérios de aceite cobertos | SPEC-001: CA-1/CA-2/CA-3 · SPEC-002: CA-1 a CA-6 |
 | Lições | 4, sendo 4 viradas em regra |
 | Portões automáticos | hook do agente, pre-commit, CI, proteção da `main` |
-| Custo de IA | US$ — (preencher com a soma dos `/cost` das sessões) |
+| Custo de IA | **≈ US$ 1,78 conhecido** — detalhe na tabela abaixo; Lab 2 não medido |
 | Erros pegos por portão | 2 no Lab 3 (segredo), 1 no Lab 4 (mensagem), 5 no revisor |
+
+### Custo de IA por lab
+
+| Lab | Ferramenta · modelo | Tokens (entrada · lidos do cache · saída + raciocínio) | Custo |
+|---|---|---|---|
+| 1 | Claude Code | — | **US$ 1,39** (`/cost` da sessão) |
+| 2 | Claude Code | sessão não guardada | **não medido** |
+| 3 | OpenCode · DeepSeek V4.1 Flash | 201 mil · 11,3 mi · 32 mil | **≈ US$ 0,17** |
+| 4 + fechamento | OpenCode · DeepSeek V4.1 Flash (com `planejador` e `revisor`) | 72 mil · 17,7 mi · 81 mil | **≈ US$ 0,22** |
+
+Os Labs 3 e 4 rodaram no plano OpenCode Go (assinatura de US$ 10/mês): o gasto a mais foi **zero**. Os valores
+com ≈ aplicam aos tokens o preço oficial de API do DeepSeek V4.1 Flash (US$ 0,30 por milhão de tokens de entrada,
+US$ 0,006 por milhão lidos do cache, US$ 1,20 por milhão de saída), para dar a ordem de grandeza. A divisão entre
+Lab 3 e Lab 4 segue o horário do merge do PR #3; o total dos dois (≈ US$ 0,39) é exato para os tokens registrados.
+Cerca de 99% dos tokens de entrada saíram do cache, e é por isso que 29 milhões de tokens custaram centavos.
 
 ## Honestidade sobre o que deu errado
 
@@ -57,7 +73,10 @@ Além das lições, dois erros foram pegos pelo próprio teste no Lab 4 e corrig
   decorativo. O portão de plano e a pergunta "falha hoje?" consertaram o processo.
 - Os testes de rota nasceram incompletos (L-04). O revisor com contexto limpo foi o que pegou; o construtor não
   vê o que não testou.
-- Ainda há custo de IA não medido por sessão. O próximo passo é registrar `/cost` em cada entrada do diário e
+- O custo não foi anotado na hora. Os números dos Labs 3 e 4 foram levantados depois, no banco local do OpenCode;
+  o do Lab 2 se perdeu junto com a sessão. Na mesma checagem apareceu outro erro nosso: este relatório declarava
+  só o Claude Code, mas os Labs 3 e 4 foram feitos no OpenCode com DeepSeek. Corrigido aqui e no diário.
+- O próximo passo é registrar ferramenta, modelo e custo em cada entrada do diário, no fim da sessão, e
   acompanhar custo por card, como na aula 5.
 
 ## Declaração de uso de IA
@@ -68,7 +87,7 @@ decididas pelo grupo, não pelo agente. "O agente disse que funciona" não foi a
 
 ## Próximos passos
 
-1. Preencher o custo por sessão nos diários e somar o total do projeto.
+1. Anotar ferramenta, modelo e custo no fim de cada sessão (o custo deste projeto foi levantado depois).
 2. Rodar o demo day com o roteiro de `docs/demo-day.md`.
 3. Se o grupo continuar: login e autoria do cancelamento (hoje fora de escopo), filtro `GET /reservas?sala=…`
    (desafio do Lab 1) e persistência em banco.
